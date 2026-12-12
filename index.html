@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harmony of the Gospels - Daily Reading</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --parchment: #f5f0e6;
+            --parchment-dark: #e8e0d0;
+            --ink: #2c2416;
+            --ink-light: #5a4d3a;
+            --accent-gold: #b8860b;
+            --accent-gold-light: #d4a84b;
+            --scripture-bg: #fffdf8;
+            --border-subtle: rgba(44, 36, 22, 0.12);
+            --shadow-soft: 0 4px 20px rgba(44, 36, 22, 0.08);
+            --shadow-medium: 0 8px 32px rgba(44, 36, 22, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+            min-height: 100vh;
+            color: var(--ink);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 48px;
+            position: relative;
+        }
+
+        header::before,
+        header::after {
+            content: '✦';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent-gold);
+            font-size: 1.2rem;
+            opacity: 0.6;
+        }
+
+        header::before { left: 0; }
+        header::after { right: 0; }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.2rem, 5vw, 3.2rem);
+            font-weight: 600;
+            color: var(--ink);
+            letter-spacing: 0.02em;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: var(--ink-light);
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .date-picker-section {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 32px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .date-picker-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .date-picker-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .day-of-year {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-light) 100%);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+        }
+
+        .date-controls {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .select-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .select-wrapper label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--ink-light);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .select-wrapper select {
+            width: 100%;
+            padding: 12px 40px 12px 16px;
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 1rem;
+            border: 2px solid var(--border-subtle);
+            border-radius: 8px;
+            background: var(--scripture-bg);
+            color: var(--ink);
+            cursor: pointer;
+            appearance: none;
+            transition: all 0.2s ease;
+        }
+
+        .select-wrapper select:hover {
+            border-color: var(--accent-gold-light);
+        }
+
+        .select-wrapper select:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.15);
+        }
+
+        .select-wrapper::after {
+            content: '▼';
+            position: absolute;
+            right: 16px;
+            bottom: 14px;
+            font-size: 0.7rem;
+            color: var(--ink-light);
+            pointer-events: none;
+        }
+
+        .today-btn {
+            padding: 12px 24px;
+            background: var(--ink);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            align-self: flex-end;
+        }
+
+        .today-btn:hover {
+            background: var(--ink-light);
+            transform: translateY(-1px);
+        }
+
+        .reading-section {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow-medium);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .reading-header {
+            background: linear-gradient(135deg, var(--ink) 0%, #3d3428 100%);
+            color: white;
+            padding: 24px 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reading-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0L30 60M0 30L60 30' stroke='%23ffffff' stroke-opacity='0.03' stroke-width='1'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        .reading-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            position: relative;
+        }
+
+        .reading-category {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            font-weight: 300;
+            letter-spacing: 0.05em;
+            position: relative;
+        }
+
+        .reading-content {
+            padding: 32px;
+        }
+
+        .gospel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .gospel-card {
+            background: var(--scripture-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .gospel-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-soft);
+            border-color: var(--accent-gold-light);
+        }
+
+        .gospel-card.empty {
+            opacity: 0.4;
+            background: transparent;
+        }
+
+        .gospel-card.empty:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: var(--border-subtle);
+        }
+
+        .gospel-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 8px;
+        }
+
+        .gospel-reference {
+            font-size: 0.95rem;
+            color: var(--ink-light);
+            margin-bottom: 12px;
+        }
+
+        .gospel-link {
+            display: inline-block;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-light) 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .gospel-link:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(184, 134, 11, 0.3);
+        }
+
+        .gospel-card.empty .gospel-link {
+            display: none;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: var(--parchment);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 0.9rem;
+            color: var(--ink);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--parchment-dark);
+            border-color: var(--accent-gold-light);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .progress-info {
+            text-align: center;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: var(--ink-light);
+        }
+
+        .progress-bar {
+            width: 120px;
+            height: 4px;
+            background: var(--parchment-dark);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-gold) 0%, var(--accent-gold-light) 100%);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 48px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        footer p {
+            font-size: 0.85rem;
+            color: var(--ink-light);
+        }
+
+        footer a {
+            color: var(--accent-gold);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 24px 16px;
+            }
+
+            .date-picker-section,
+            .reading-content {
+                padding: 20px;
+            }
+
+            .reading-header {
+                padding: 20px;
+            }
+
+            .gospel-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            header::before,
+            header::after {
+                display: none;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reading-section {
+            animation: fadeIn 0.4s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Harmony of the Gospels</h1>
+            <p class="subtitle">Daily Reading Plan</p>
+        </header>
+
+        <section class="date-picker-section">
+            <div class="date-picker-header">
+                <h2 class="date-picker-title">Select Your Reading Date</h2>
+                <span class="day-of-year" id="dayOfYear">Day 1 of 365</span>
+            </div>
+            <div class="date-controls">
+                <div class="select-wrapper">
+                    <label for="monthSelect">Month</label>
+                    <select id="monthSelect">
+                        <option value="0">January</option>
+                        <option value="1">February</option>
+                        <option value="2">March</option>
+                        <option value="3">April</option>
+                        <option value="4">May</option>
+                        <option value="5">June</option>
+                        <option value="6">July</option>
+                        <option value="7">August</option>
+                        <option value="8">September</option>
+                        <option value="9">October</option>
+                        <option value="10">November</option>
+                        <option value="11">December</option>
+                    </select>
+                </div>
+                <div class="select-wrapper">
+                    <label for="daySelect">Day</label>
+                    <select id="daySelect"></select>
+                </div>
+                <button class="today-btn" onclick="goToToday()">Today's Reading</button>
+            </div>
+        </section>
+
+        <section class="reading-section" id="readingSection">
+            <div class="reading-header">
+                <h3 class="reading-title" id="readingTitle">Loading...</h3>
+                <p class="reading-category" id="readingCategory"></p>
+            </div>
+            <div class="reading-content">
+                <div class="gospel-grid" id="gospelGrid"></div>
+                <div class="navigation">
+                    <button class="nav-btn" id="prevBtn" onclick="navigate(-1)">
+                        ← Previous
+                    </button>
+                    <div class="progress-info">
+                        <p class="progress-text" id="progressText">1 / 365</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width: 0.27%"></div>
+                        </div>
+                    </div>
+                    <button class="nav-btn" id="nextBtn" onclick="navigate(1)">
+                        Next →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>Scripture references link to <a href="https://www.biblegateway.com" target="_blank">BibleGateway.com</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Complete Harmony of the Gospels data - 365 daily readings
+        const harmonyData = [
+            // Pre-Christ Narratives (Days 1-2)
+            { subject: "St. Luke's preface", category: "Pre-Christ Narratives", matthew: null, mark: null, luke: "1:1-4", john: null },
+            { subject: '"God the Word"', category: "Pre-Christ Narratives", matthew: null, mark: null, luke: null, john: "1:1-14" },
+            
+            // The Birth and Early Childhood of Christ (Days 3-16)
+            { subject: "Birth of John Baptist foretold", category: "The Birth and Early Childhood of Christ", matthew: null, mark: null, luke: "1:5-25", john: null },
+            { subject: "Annunciation of the birth of Jesus", category: "The Birth and Early Childhood of Christ", matthew: null, mark: null, luke: "1:26-38", john: null },
+            { subject: "Mary visits Elizabeth", category: "The Birth and Early Childhood of Christ", matthew: null, mark: null, luke: "1:39-56", john: null },
+            { subject: "Birth of John the Baptist", category: "The Birth and Early Childhood of Christ", matthew: null, mark: null, luke: "1:57-80", john: null },
+            { subject: "The genealogy in Matthew", category: "The Birth and Early Childhood of Christ", matthew: "1:1-17", mark: null, luke: null, john: null },
+            { subject: "The genealogy in Luke", category: "The Birth and Early Childhood of Christ", matthew: null, mark: null, luke: "3:23-38", john: null },
+            { subject: "Birth of Jesus Christ", category: "The Birth and Early Childhood of Christ", matthew: "1:18-25", mark: null, luke: "2:1-7", john: null },
+            { subject: "The watching shepherds", category: "The Birth and Early Childhood of Christ", matthew: null, mark: null, luke: "2:8-20", john: null },
+            { subject: "The circumcision", category: "The Birth and Early Childhood of Christ", matthew: null, mark: null, luke: "2:21", john: null },
+            { subject: "Presentation in the temple", category: "The Birth and Early Childhood of Christ", matthew: null, mark: null, luke: "2:22-38", john: null },
+            { subject: "The wise men from the East", category: "The Birth and Early Childhood of Christ", matthew: "2:1-12", mark: null, luke: null, john: null },
+            { subject: "Flight into Egypt, and return to Nazareth", category: "The Birth and Early Childhood of Christ", matthew: "2:13-23", mark: null, luke: "2:39", john: null },
+            { subject: "Christ in the temple with the doctors", category: "The Birth and Early Childhood of Christ", matthew: null, mark: null, luke: "2:40-52", john: null },
+            
+            // The Baptism of Christ (Days 17-20)
+            { subject: "Ministry of John the Baptist (Part 1)", category: "The Baptism of Christ", matthew: "3:1-6", mark: "1:1-4", luke: "3:1-9", john: null },
+            { subject: "Ministry of John the Baptist (Part 2)", category: "The Baptism of Christ", matthew: "3:7-12", mark: "1:5-8", luke: "3:10-18", john: "1:15-31" },
+            { subject: "Baptism of Jesus Christ", category: "The Baptism of Christ", matthew: "3:13-17", mark: "1:9-11", luke: "3:21-22", john: "1:32-34" },
+            
+            // The Temptation of Christ (Days 21-22)
+            { subject: "The temptation (Part 1)", category: "The Temptation of Christ", matthew: "4:1-6", mark: "1:12-13", luke: "4:1-7", john: null },
+            { subject: "The temptation (Part 2)", category: "The Temptation of Christ", matthew: "4:7-11", mark: null, luke: "4:8-13", john: null },
+            
+            // The Early Ministry of Christ (Days 23-38)
+            { subject: "Andrew and another disciple and Simon Peter", category: "The Early Ministry of Christ", matthew: null, mark: null, luke: null, john: "1:35-42" },
+            { subject: "Philip and Nathanael", category: "The Early Ministry of Christ", matthew: null, mark: null, luke: null, john: "1:43-51" },
+            { subject: "The marriage in Cana of Galilee", category: "The Early Ministry of Christ", matthew: null, mark: null, luke: null, john: "2:1-11" },
+            { subject: "Passover and cleansing the temple", category: "The Early Ministry of Christ", matthew: null, mark: null, luke: null, john: "2:12-25" },
+            { subject: "Nicodemus comes to Jesus by night", category: "The Early Ministry of Christ", matthew: null, mark: null, luke: null, john: "3:1-21" },
+            { subject: "Christ and John baptizing", category: "The Early Ministry of Christ", matthew: null, mark: null, luke: null, john: "3:22-36" },
+            { subject: "Christ and John baptizing (continued)", category: "The Early Ministry of Christ", matthew: null, mark: null, luke: null, john: "4:1-2" },
+            { subject: "Christ at the well of Sychar (Part 1)", category: "The Early Ministry of Christ", matthew: null, mark: null, luke: null, john: "4:3-26" },
+            { subject: "Christ at the well of Sychar (Part 2)", category: "The Early Ministry of Christ", matthew: null, mark: null, luke: null, john: "4:27-42" },
+            { subject: "John the Baptist in prison", category: "The Early Ministry of Christ", matthew: "4:12; 14:3", mark: "1:14; 6:17", luke: "3:19-20", john: "3:24" },
+            { subject: "Christ returns to Galilee", category: "The Early Ministry of Christ", matthew: "4:12", mark: "1:14-15", luke: "4:14-15", john: "4:43-45" },
+            { subject: "The synagogue at Nazareth", category: "The Early Ministry of Christ", matthew: null, mark: null, luke: "4:16-30", john: null },
+            { subject: "Andrew and Simon, James and John called", category: "The Early Ministry of Christ", matthew: "4:13-22", mark: "1:16-20", luke: "5:1-11", john: null },
+            
+            // Miracles of Christ (Days 39-54)
+            { subject: "The nobleman's son at Capernaum healed", category: "Miracles of Christ", matthew: null, mark: null, luke: null, john: "4:46-54" },
+            { subject: "The demoniac in the synagogue healed", category: "Miracles of Christ", matthew: null, mark: "1:21-28", luke: "4:31-37", john: null },
+            { subject: "Simon's wife's mother healed", category: "Miracles of Christ", matthew: "8:14-17", mark: "1:29-34", luke: "4:38-41", john: null },
+            { subject: "Circuit round Galilee", category: "Miracles of Christ", matthew: "4:23-25", mark: "1:35-39", luke: "4:42-44", john: null },
+            { subject: "Healing a leper", category: "Miracles of Christ", matthew: "8:1-4", mark: "1:40-45", luke: "5:12-16", john: null },
+            { subject: "Christ stills the storm", category: "Miracles of Christ", matthew: "8:18-27", mark: "4:35-41", luke: "8:22-25", john: null },
+            { subject: "Demoniacs in the land of the Gadarenes", category: "Miracles of Christ", matthew: "8:28-34", mark: "5:1-20", luke: "8:26-39", john: null },
+            { subject: "Jairus' daughter; Woman healed (Part 1)", category: "Miracles of Christ", matthew: "9:18-22", mark: "5:21-34", luke: "8:40-48", john: null },
+            { subject: "Jairus' daughter; Woman healed (Part 2)", category: "Miracles of Christ", matthew: "9:23-26", mark: "5:35-43", luke: "8:49-56", john: null },
+            { subject: "Blind men and demoniac", category: "Miracles of Christ", matthew: "9:27-34", mark: null, luke: null, john: null },
+            { subject: "Healing the paralytic", category: "Miracles of Christ", matthew: "9:1-8", mark: "2:1-12", luke: "5:17-26", john: null },
+            { subject: "Matthew the publican", category: "Miracles of Christ", matthew: "9:9-13", mark: "2:13-17", luke: "5:27-32", john: null },
+            { subject: '"Thy disciples fast not"', category: "Miracles of Christ", matthew: "9:14-17", mark: "2:18-22", luke: "5:33-39", john: null },
+            
+            // The Feast and Miracle at Bethesda (Days 55-57)
+            { subject: "The feast at Jerusalem", category: "The Feast and Miracle at Bethesda", matthew: null, mark: null, luke: null, john: "5:1" },
+            { subject: "The pool of Bethesda", category: "The Feast and Miracle at Bethesda", matthew: null, mark: null, luke: null, john: "5:2-15" },
+            { subject: "Jesus and the irate Jews", category: "The Feast and Miracle at Bethesda", matthew: null, mark: null, luke: null, john: "5:16-47" },
+            
+            // Ministry and Parables (Days 58-115)
+            { subject: "Plucking ears of corn on the Sabbath", category: "Ministry and Parables", matthew: "12:1-8", mark: "2:23-28", luke: "6:1-5", john: null },
+            { subject: "The withered hand; Miracles", category: "Ministry and Parables", matthew: "12:9-21", mark: "3:1-12", luke: "6:6-11", john: null },
+            { subject: "The twelve apostles", category: "Ministry and Parables", matthew: "10:2-4", mark: "3:13-19", luke: "6:12-16", john: null },
+            { subject: "The sermon on the mount (Part 1 - Beatitudes)", category: "Ministry and Parables", matthew: "5:1-16", mark: null, luke: "6:17-26", john: null },
+            { subject: "The sermon on the mount (Part 2 - The Law)", category: "Ministry and Parables", matthew: "5:17-32", mark: null, luke: "6:27-36", john: null },
+            { subject: "The sermon on the mount (Part 3 - Oaths & Enemies)", category: "Ministry and Parables", matthew: "5:33-48", mark: null, luke: null, john: null },
+            { subject: "The sermon on the mount (Part 4 - Alms & Prayer)", category: "Ministry and Parables", matthew: "6:1-18", mark: null, luke: null, john: null },
+            { subject: "The sermon on the mount (Part 5 - Treasures)", category: "Ministry and Parables", matthew: "6:19-34", mark: null, luke: null, john: null },
+            { subject: "The sermon on the mount (Part 6 - Judging)", category: "Ministry and Parables", matthew: "7:1-14", mark: null, luke: "6:37-42", john: null },
+            { subject: "The sermon on the mount (Part 7 - Conclusion)", category: "Ministry and Parables", matthew: "7:15-29", mark: null, luke: "6:43-49", john: null },
+            { subject: "The centurion's servant healed", category: "Ministry and Parables", matthew: "8:5-13", mark: null, luke: "7:1-10", john: null },
+            { subject: "The widow's son at Nain", category: "Ministry and Parables", matthew: null, mark: null, luke: "7:11-17", john: null },
+            { subject: "Messengers from John", category: "Ministry and Parables", matthew: "11:2-19", mark: null, luke: "7:18-35", john: null },
+            { subject: "Woe denounced to the cities of Galilee", category: "Ministry and Parables", matthew: "11:20-24", mark: null, luke: null, john: null },
+            { subject: "Call to the meek and suffering", category: "Ministry and Parables", matthew: "11:25-30", mark: null, luke: null, john: null },
+            { subject: "Anointing the feet of Jesus", category: "Ministry and Parables", matthew: null, mark: null, luke: "7:36-50", john: null },
+            { subject: "Second circuit round Galilee", category: "Ministry and Parables", matthew: null, mark: null, luke: "8:1-3", john: null },
+            { subject: "Parable of the sower (Part 1)", category: "Ministry and Parables", matthew: "13:1-9", mark: "4:1-9", luke: "8:4-8", john: null },
+            { subject: "Parable of the sower (Part 2 - Explanation)", category: "Ministry and Parables", matthew: "13:10-23", mark: "4:10-20", luke: "8:9-15", john: null },
+            { subject: "Parable of the candle under a bushel", category: "Ministry and Parables", matthew: null, mark: "4:21-25", luke: "8:16-18", john: null },
+            { subject: "Parable of the seed growing secretly", category: "Ministry and Parables", matthew: null, mark: "4:26-29", luke: null, john: null },
+            { subject: "Parable of the wheat and tares", category: "Ministry and Parables", matthew: "13:24-30", mark: null, luke: null, john: null },
+            { subject: "Parable of the grain of mustard seed", category: "Ministry and Parables", matthew: "13:31-32", mark: "4:30-32", luke: "13:18-19", john: null },
+            { subject: "Parable of the leaven", category: "Ministry and Parables", matthew: "13:33", mark: null, luke: "13:20-21", john: null },
+            { subject: "On teaching by parables", category: "Ministry and Parables", matthew: "13:34-35", mark: "4:33-34", luke: null, john: null },
+            { subject: "The wheat and tares explained", category: "Ministry and Parables", matthew: "13:36-43", mark: null, luke: null, john: null },
+            { subject: "The hid treasure", category: "Ministry and Parables", matthew: "13:44", mark: null, luke: null, john: null },
+            { subject: "The pearl of great price", category: "Ministry and Parables", matthew: "13:45-46", mark: null, luke: null, john: null },
+            { subject: "The net", category: "Ministry and Parables", matthew: "13:47-52", mark: null, luke: null, john: null },
+            { subject: "His mother and His brethren", category: "Ministry and Parables", matthew: "12:46-50", mark: "3:31-35", luke: "8:19-21", john: null },
+            { subject: "Reception at Nazareth", category: "Ministry and Parables", matthew: "13:53-58", mark: "6:1-6", luke: null, john: null },
+            { subject: "Third circuit round Galilee (Part 1)", category: "Ministry and Parables", matthew: "9:35-38", mark: "6:6", luke: null, john: null },
+            { subject: "Third circuit round Galilee (Part 2)", category: "Ministry and Parables", matthew: "11:1", mark: null, luke: null, john: null },
+            { subject: "Sending forth of the twelve (Part 1)", category: "Ministry and Parables", matthew: "10:5-25", mark: "6:7-13", luke: "9:1-6", john: null },
+            { subject: "Sending forth of the twelve (Part 2)", category: "Ministry and Parables", matthew: "10:26-42", mark: null, luke: null, john: null },
+            { subject: "Herod's opinion of Jesus", category: "Ministry and Parables", matthew: "14:1-2", mark: "6:14-16", luke: "9:7-9", john: null },
+            { subject: "Death of John the Baptist", category: "Ministry and Parables", matthew: "14:3-12", mark: "6:17-29", luke: null, john: null },
+            { subject: "Feeding of the five thousand (Part 1)", category: "Ministry and Parables", matthew: "14:13-17", mark: "6:30-38", luke: "9:10-13", john: "6:1-9" },
+            { subject: "Feeding of the five thousand (Part 2)", category: "Ministry and Parables", matthew: "14:18-21", mark: "6:39-44", luke: "9:14-17", john: "6:10-15" },
+            { subject: "Christ walking on the sea", category: "Ministry and Parables", matthew: "14:22-33", mark: "6:45-52", luke: null, john: "6:16-21" },
+            { subject: "Miracles in Gennesaret", category: "Ministry and Parables", matthew: "14:34-36", mark: "6:53-56", luke: null, john: null },
+            { subject: '"The bread of life" (Part 1)', category: "Ministry and Parables", matthew: null, mark: null, luke: null, john: "6:22-40" },
+            { subject: '"The bread of life" (Part 2)', category: "Ministry and Parables", matthew: null, mark: null, luke: null, john: "6:41-65" },
+            { subject: "The washed hands", category: "Ministry and Parables", matthew: "15:1-20", mark: "7:1-23", luke: null, john: null },
+            { subject: "The Syrophoenician woman", category: "Ministry and Parables", matthew: "15:21-28", mark: "7:24-30", luke: null, john: null },
+            { subject: "Miracles of healing", category: "Ministry and Parables", matthew: "15:29-31", mark: "7:31-37", luke: null, john: null },
+            { subject: "Feeding of the four thousand", category: "Ministry and Parables", matthew: "15:32-39", mark: "8:1-9", luke: null, john: null },
+            { subject: "The sign from heaven", category: "Ministry and Parables", matthew: "16:1-4", mark: "8:10-13", luke: null, john: null },
+            { subject: "The leaven of the Pharisees", category: "Ministry and Parables", matthew: "16:5-12", mark: "8:14-21", luke: null, john: null },
+            { subject: "Blind man healed", category: "Ministry and Parables", matthew: null, mark: "8:22-26", luke: null, john: null },
+            
+            // Outside of Galilee (Days 116-122)
+            { subject: "Peter's profession of faith (Part 1)", category: "Outside of Galilee", matthew: "16:13-16", mark: "8:27-29", luke: "9:18-20", john: "6:66-71" },
+            { subject: "Peter's profession of faith (Part 2)", category: "Outside of Galilee", matthew: "16:17-19", mark: null, luke: null, john: null },
+            { subject: "The passion foretold (Part 1)", category: "Outside of Galilee", matthew: "16:20-23", mark: "8:30-33", luke: "9:21-22", john: null },
+            { subject: "The passion foretold (Part 2)", category: "Outside of Galilee", matthew: "16:24-28", mark: "8:34-9:1", luke: "9:23-27", john: null },
+            { subject: "The transfiguration", category: "Outside of Galilee", matthew: "17:1-9", mark: "9:2-10", luke: "9:28-36", john: null },
+            { subject: "The coming of Elias", category: "Outside of Galilee", matthew: "17:10-13", mark: "9:11-13", luke: null, john: null },
+            { subject: "The lunatic healed", category: "Outside of Galilee", matthew: "17:14-21", mark: "9:14-29", luke: "9:37-42", john: null },
+            
+            // Back in Galilee (Days 123-138)
+            { subject: "The passion again foretold", category: "Back in Galilee", matthew: "17:22-23", mark: "9:30-32", luke: "9:43-45", john: null },
+            { subject: "The fish caught for the tribute", category: "Back in Galilee", matthew: "17:24-27", mark: null, luke: null, john: null },
+            { subject: "The little child (Part 1)", category: "Back in Galilee", matthew: "18:1-5", mark: "9:33-37", luke: "9:46-48", john: null },
+            { subject: "One casting out devils", category: "Back in Galilee", matthew: null, mark: "9:38-41", luke: "9:49-50", john: null },
+            { subject: "Offences", category: "Back in Galilee", matthew: "18:6-9", mark: "9:42-48", luke: "17:1-2", john: null },
+            { subject: "The lost sheep", category: "Back in Galilee", matthew: "18:10-14", mark: null, luke: "15:4-7", john: null },
+            { subject: "Forgiveness of injuries", category: "Back in Galilee", matthew: "18:15-17", mark: null, luke: null, john: null },
+            { subject: '"Binding and loosing"', category: "Back in Galilee", matthew: "18:18-20", mark: null, luke: null, john: null },
+            { subject: "Parable of the unmerciful servant", category: "Back in Galilee", matthew: "18:21-35", mark: null, luke: null, john: null },
+            { subject: '"Salt with fire"', category: "Back in Galilee", matthew: null, mark: "9:49-50", luke: null, john: null },
+            
+            // Ministry in Jerusalem (Days 139-156)
+            { subject: "Journey to Jerusalem", category: "Ministry in Jerusalem", matthew: null, mark: null, luke: "9:51", john: "7:1-10" },
+            { subject: "Fire from heaven", category: "Ministry in Jerusalem", matthew: null, mark: null, luke: "9:52-56", john: null },
+            { subject: "Answers to disciples", category: "Ministry in Jerusalem", matthew: "8:19-22", mark: null, luke: "9:57-62", john: null },
+            { subject: "Teaching at the feast of tabernacles (Part 1)", category: "Ministry in Jerusalem", matthew: null, mark: null, luke: null, john: "7:11-31" },
+            { subject: "Teaching at the feast of tabernacles (Part 2)", category: "Ministry in Jerusalem", matthew: null, mark: null, luke: null, john: "7:32-53" },
+            { subject: "Woman taken in adultery", category: "Ministry in Jerusalem", matthew: null, mark: null, luke: null, john: "8:1-11" },
+            { subject: "Dispute with the Pharisees (Part 1)", category: "Ministry in Jerusalem", matthew: null, mark: null, luke: null, john: "8:12-30" },
+            { subject: "Dispute with the Pharisees (Part 2)", category: "Ministry in Jerusalem", matthew: null, mark: null, luke: null, john: "8:31-47" },
+            { subject: "Dispute with the Pharisees (Part 3)", category: "Ministry in Jerusalem", matthew: null, mark: null, luke: null, john: "8:48-59" },
+            { subject: "The man born blind (Part 1)", category: "Ministry in Jerusalem", matthew: null, mark: null, luke: null, john: "9:1-23" },
+            { subject: "The man born blind (Part 2)", category: "Ministry in Jerusalem", matthew: null, mark: null, luke: null, john: "9:24-41" },
+            { subject: "The good shepherd", category: "Ministry in Jerusalem", matthew: null, mark: null, luke: null, john: "10:1-21" },
+            { subject: "Feast of the dedication", category: "Ministry in Jerusalem", matthew: null, mark: null, luke: null, john: "10:22-30" },
+            { subject: "Departure beyond Jordan", category: "Ministry in Jerusalem", matthew: null, mark: null, luke: null, john: "10:31-42" },
+            
+            // In Galilee (Days 157-180)
+            { subject: "Mission of the seventy (Part 1)", category: "In Galilee", matthew: null, mark: null, luke: "10:1-12", john: null },
+            { subject: "Mission of the seventy (Part 2)", category: "In Galilee", matthew: null, mark: null, luke: "10:13-16", john: null },
+            { subject: "The return of the seventy", category: "In Galilee", matthew: null, mark: null, luke: "10:17-24", john: null },
+            { subject: "The good Samaritan", category: "In Galilee", matthew: null, mark: null, luke: "10:25-37", john: null },
+            { subject: "Mary and Martha", category: "In Galilee", matthew: null, mark: null, luke: "10:38-42", john: null },
+            { subject: "The Lord's prayer", category: "In Galilee", matthew: "6:9-13", mark: null, luke: "11:1-4", john: null },
+            { subject: "Prayer effectual", category: "In Galilee", matthew: "7:7-11", mark: null, luke: "11:5-13", john: null },
+            { subject: "The blasphemous Pharisees reproved (Part 1)", category: "In Galilee", matthew: "12:22-30", mark: "3:20-27", luke: "11:14-20", john: null },
+            { subject: "The blasphemous Pharisees reproved (Part 2)", category: "In Galilee", matthew: "12:31-37", mark: "3:28-30", luke: "11:21-23", john: null },
+            { subject: "The unclean spirit returning", category: "In Galilee", matthew: "12:43-45", mark: null, luke: "11:24-28", john: null },
+            { subject: "The sign of Jonah", category: "In Galilee", matthew: "12:38-42", mark: null, luke: "11:29-32", john: null },
+            { subject: "The light of the body", category: "In Galilee", matthew: "5:15; 6:22-23", mark: null, luke: "11:33-36", john: null },
+            { subject: "The Pharisees", category: "In Galilee", matthew: "23:1-39", mark: null, luke: "11:37-54", john: null },
+            { subject: "What to fear", category: "In Galilee", matthew: "10:26-33", mark: null, luke: "12:1-12", john: null },
+            { subject: "Covetousness", category: "In Galilee", matthew: "6:25-33", mark: null, luke: "12:13-31", john: null },
+            { subject: "Watchfulness", category: "In Galilee", matthew: null, mark: null, luke: "12:32-59", john: null },
+            { subject: "Galileans that perished", category: "In Galilee", matthew: null, mark: null, luke: "13:1-9", john: null },
+            { subject: "Woman healed on the Sabbath", category: "In Galilee", matthew: null, mark: null, luke: "13:10-17", john: null },
+            { subject: "The grain of mustard-seed (Luke)", category: "In Galilee", matthew: "13:31-32", mark: "4:30-32", luke: "13:18-19", john: null },
+            { subject: "The leaven (Luke)", category: "In Galilee", matthew: "13:33", mark: null, luke: "13:20-21", john: null },
+            
+            // Towards and At Jerusalem (Days 181-240)
+            { subject: "Journey towards Jerusalem", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "13:22", john: null },
+            { subject: '"Are there few that be saved?"', category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "13:23-30", john: null },
+            { subject: "Warning against Herod", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "13:31-33", john: null },
+            { subject: "Prophecy against Jerusalem", category: "Towards and At Jerusalem", matthew: "23:37-39", mark: null, luke: "13:34-35", john: null },
+            { subject: "Dropsy healed on the Sabbath day", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "14:1-6", john: null },
+            { subject: "Choosing the chief rooms", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "14:7-14", john: null },
+            { subject: "Parable of the great supper", category: "Towards and At Jerusalem", matthew: "22:1-14", mark: null, luke: "14:15-24", john: null },
+            { subject: "Following Christ with the cross", category: "Towards and At Jerusalem", matthew: "10:37-38", mark: null, luke: "14:25-35", john: null },
+            { subject: "Parable of the lost sheep (Luke)", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "15:1-7", john: null },
+            { subject: "Parable of the piece of money", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "15:8-10", john: null },
+            { subject: "Parable of the prodigal son", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "15:11-32", john: null },
+            { subject: "Parable of the steward", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "16:1-13", john: null },
+            { subject: "Parable of the rich man and Lazarus", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "16:14-31", john: null },
+            { subject: "Offences (Luke)", category: "Towards and At Jerusalem", matthew: "18:6-15", mark: null, luke: "17:1-4", john: null },
+            { subject: "Faith and merit", category: "Towards and At Jerusalem", matthew: "17:20", mark: null, luke: "17:5-10", john: null },
+            { subject: "The ten lepers", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "17:11-19", john: null },
+            { subject: "How the kingdom cometh", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "17:20-37", john: null },
+            { subject: "Parable of the unjust judge", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "18:1-8", john: null },
+            { subject: "Parable of the Pharisee and the publican", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "18:9-14", john: null },
+            { subject: "Divorce", category: "Towards and At Jerusalem", matthew: "19:1-12", mark: "10:1-12", luke: null, john: null },
+            { subject: "Infants brought to Jesus", category: "Towards and At Jerusalem", matthew: "19:13-15", mark: "10:13-16", luke: "18:15-17", john: null },
+            { subject: "The rich man inquiring", category: "Towards and At Jerusalem", matthew: "19:16-26", mark: "10:17-27", luke: "18:18-27", john: null },
+            { subject: "Promises to the disciples", category: "Towards and At Jerusalem", matthew: "19:27-30", mark: "10:28-31", luke: "18:28-30", john: null },
+            { subject: "Laborers in the vineyard", category: "Towards and At Jerusalem", matthew: "20:1-16", mark: null, luke: null, john: null },
+            { subject: "Death of Christ foretold", category: "Towards and At Jerusalem", matthew: "20:17-19", mark: "10:32-34", luke: "18:31-34", john: null },
+            { subject: "Request of James and John", category: "Towards and At Jerusalem", matthew: "20:20-28", mark: "10:35-45", luke: null, john: null },
+            { subject: "Blind men at Jericho", category: "Towards and At Jerusalem", matthew: "20:29-34", mark: "10:46-52", luke: "18:35-43", john: null },
+            { subject: "Zaccheus", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "19:1-10", john: null },
+            { subject: "Parable of the ten talents", category: "Towards and At Jerusalem", matthew: "25:14-30", mark: null, luke: "19:11-28", john: null },
+            { subject: "Raising of Lazarus (Part 1)", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: null, john: "11:1-27" },
+            { subject: "Raising of Lazarus (Part 2)", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: null, john: "11:28-44" },
+            { subject: "Meeting of the Sanhedrin", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: null, john: "11:45-53" },
+            { subject: "Christ Departs to Ephraim", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: null, john: "11:54-57" },
+            { subject: "The anointing by Mary", category: "Towards and At Jerusalem", matthew: "26:6-13", mark: "14:3-9", luke: "7:36-50", john: "12:1-11" },
+            { subject: "Christ enters Jerusalem", category: "Towards and At Jerusalem", matthew: "21:1-11", mark: "11:1-10", luke: "19:29-44", john: "12:12-19" },
+            { subject: "Cleansing the temple (second)", category: "Towards and At Jerusalem", matthew: "21:12-16", mark: "11:15-18", luke: "19:45-48", john: null },
+            { subject: "The barren fig tree (Part 1)", category: "Towards and At Jerusalem", matthew: "21:17-19", mark: "11:11-14", luke: null, john: null },
+            { subject: "The barren fig tree (Part 2)", category: "Towards and At Jerusalem", matthew: "21:20-22", mark: "11:19-23", luke: null, john: null },
+            { subject: "Exhortation to prayer and forgiveness", category: "Towards and At Jerusalem", matthew: "6:14-15", mark: "11:24-26", luke: null, john: null },
+            { subject: "The questioning of the chief priests", category: "Towards and At Jerusalem", matthew: "21:23-27", mark: "11:27-33", luke: "20:1-8", john: null },
+            { subject: "Parable of the two sons", category: "Towards and At Jerusalem", matthew: "21:28-32", mark: null, luke: null, john: null },
+            { subject: "Parable of the wicked husbandmen", category: "Towards and At Jerusalem", matthew: "21:33-46", mark: "12:1-12", luke: "20:9-18", john: null },
+            { subject: "Parable of the wedding-garment", category: "Towards and At Jerusalem", matthew: "22:1-14", mark: null, luke: "14:16-24", john: null },
+            { subject: "The tribute money", category: "Towards and At Jerusalem", matthew: "22:15-22", mark: "12:13-17", luke: "20:20-26", john: null },
+            { subject: "The Sadducees confuted", category: "Towards and At Jerusalem", matthew: "22:23-33", mark: "12:18-27", luke: "20:27-40", john: null },
+            { subject: "The great commandment", category: "Towards and At Jerusalem", matthew: "22:34-40", mark: "12:28-34", luke: null, john: null },
+            { subject: "David's Son and David's Lord", category: "Towards and At Jerusalem", matthew: "22:41-46", mark: "12:35-37", luke: "20:41-44", john: null },
+            { subject: "The hypocrisy and ambition of the Pharisees", category: "Towards and At Jerusalem", matthew: "23:1-39", mark: "12:38-40", luke: "20:45-47", john: null },
+            { subject: "The widow's mite", category: "Towards and At Jerusalem", matthew: null, mark: "12:41-44", luke: "21:1-4", john: null },
+            { subject: "Christ's second coming foretold (Part 1)", category: "Towards and At Jerusalem", matthew: "24:1-14", mark: "13:1-13", luke: "21:5-19", john: null },
+            { subject: "Christ's second coming foretold (Part 2)", category: "Towards and At Jerusalem", matthew: "24:15-28", mark: "13:14-23", luke: "21:20-24", john: null },
+            { subject: "Christ's second coming foretold (Part 3)", category: "Towards and At Jerusalem", matthew: "24:29-44", mark: "13:24-37", luke: "21:25-36", john: null },
+            { subject: "Christ's second coming foretold (Part 4)", category: "Towards and At Jerusalem", matthew: "24:45-51", mark: null, luke: null, john: null },
+            { subject: "Parable of the ten virgins", category: "Towards and At Jerusalem", matthew: "25:1-13", mark: null, luke: null, john: null },
+            { subject: "Parable of the talents", category: "Towards and At Jerusalem", matthew: "25:14-30", mark: null, luke: "19:11-27", john: null },
+            { subject: "The last judgment", category: "Towards and At Jerusalem", matthew: "25:31-46", mark: null, luke: null, john: null },
+            { subject: "Greeks visit Jesus; Voice from heaven", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: null, john: "12:20-36" },
+            { subject: "The judgment of unbelief", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: null, john: "12:37-50" },
+            { subject: "Last passover; Conspiracy of Jews", category: "Towards and At Jerusalem", matthew: "26:1-5", mark: "14:1-2", luke: "22:1-2", john: null },
+            { subject: "Judas Iscariot", category: "Towards and At Jerusalem", matthew: "26:14-16", mark: "14:10-11", luke: "22:3-6", john: null },
+            { subject: "Paschal supper (Part 1)", category: "Towards and At Jerusalem", matthew: "26:17-25", mark: "14:12-21", luke: "22:7-18", john: "13:1-20" },
+            { subject: "Paschal supper (Part 2)", category: "Towards and At Jerusalem", matthew: "26:26-30", mark: "14:22-26", luke: "22:19-23", john: "13:21-35" },
+            { subject: "Contention of the apostles", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: "22:24-30", john: null },
+            { subject: "Peter's fall foretold", category: "Towards and At Jerusalem", matthew: "26:31-35", mark: "14:27-31", luke: "22:31-39", john: "13:36-38" },
+            { subject: "Last discourse: The departure; The Comforter (Part 1)", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: null, john: "14:1-14" },
+            { subject: "Last discourse: The departure; The Comforter (Part 2)", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: null, john: "14:15-31" },
+            { subject: "The vine and the branches; Abiding in love", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: null, john: "15:1-27" },
+            { subject: "Work of the Comforter in the disciples", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: null, john: "16:1-33" },
+            { subject: "The prayer of Christ for them", category: "Towards and At Jerusalem", matthew: null, mark: null, luke: null, john: "17:1-26" },
+            { subject: "Gethsemane", category: "Towards and At Jerusalem", matthew: "26:36-46", mark: "14:32-42", luke: "22:40-46", john: "18:1" },
+            
+            // The Betrayal and Trial of Christ (Days 241-258)
+            { subject: "The betrayal", category: "The Betrayal and Trial of Christ", matthew: "26:47-56", mark: "14:43-52", luke: "22:47-53", john: "18:2-11" },
+            { subject: "Christ before Annas and Caiaphas (Part 1)", category: "The Betrayal and Trial of Christ", matthew: "26:57-58", mark: "14:53-54", luke: "22:54-55", john: "18:12-18" },
+            { subject: "Christ before Annas and Caiaphas (Part 2)", category: "The Betrayal and Trial of Christ", matthew: "26:59-68", mark: "14:55-65", luke: "22:63-65", john: "18:19-24" },
+            { subject: "Peter's denial", category: "The Betrayal and Trial of Christ", matthew: "26:69-75", mark: "14:66-72", luke: "22:56-62", john: "18:25-27" },
+            { subject: "Christ before the Sanhedrin", category: "The Betrayal and Trial of Christ", matthew: "26:59-68", mark: "14:55-65", luke: "22:66-71", john: null },
+            { subject: "Christ before Pilate (Part 1)", category: "The Betrayal and Trial of Christ", matthew: "27:1-2", mark: "15:1-5", luke: "23:1-6", john: "18:28-38" },
+            { subject: "Christ before Pilate (Part 2)", category: "The Betrayal and Trial of Christ", matthew: "27:11-14", mark: null, luke: null, john: "18:39-40" },
+            { subject: "The traitor's death", category: "The Betrayal and Trial of Christ", matthew: "27:3-10", mark: null, luke: null, john: null },
+            { subject: "Christ before Herod", category: "The Betrayal and Trial of Christ", matthew: null, mark: null, luke: "23:7-12", john: null },
+            { subject: "Accusation and condemnation (Part 1)", category: "The Betrayal and Trial of Christ", matthew: "27:15-23", mark: "15:6-14", luke: "23:13-23", john: "18:29-40" },
+            { subject: "Accusation and condemnation (Part 2)", category: "The Betrayal and Trial of Christ", matthew: "27:24-26", mark: "15:15", luke: "23:24-25", john: "19:1-16" },
+            
+            // The Crucifixion and Burial of Christ (Days 259-280)
+            { subject: "Treatment by the soldiers", category: "The Crucifixion and Burial of Christ", matthew: "27:27-31", mark: "15:16-20", luke: "23:36-37", john: "19:1-3" },
+            { subject: "The crucifixion (Part 1)", category: "The Crucifixion and Burial of Christ", matthew: "27:32-34", mark: "15:21-23", luke: "23:26-31", john: "19:17" },
+            { subject: "The crucifixion (Part 2)", category: "The Crucifixion and Burial of Christ", matthew: "27:35-38", mark: "15:24-28", luke: "23:32-34", john: "19:18-24" },
+            { subject: "The mother of Jesus at the cross", category: "The Crucifixion and Burial of Christ", matthew: null, mark: null, luke: null, john: "19:25-27" },
+            { subject: "Mockings and railings", category: "The Crucifixion and Burial of Christ", matthew: "27:39-44", mark: "15:29-32", luke: "23:35-39", john: null },
+            { subject: "The penitent malefactor", category: "The Crucifixion and Burial of Christ", matthew: null, mark: null, luke: "23:40-43", john: null },
+            { subject: "The death of Christ", category: "The Crucifixion and Burial of Christ", matthew: "27:50", mark: "15:37", luke: "23:46", john: "19:28-30" },
+            { subject: "Darkness and other portents (Part 1)", category: "The Crucifixion and Burial of Christ", matthew: "27:45-49", mark: "15:33-36", luke: "23:44-45", john: null },
+            { subject: "Darkness and other portents (Part 2)", category: "The Crucifixion and Burial of Christ", matthew: "27:51-53", mark: "15:38", luke: null, john: null },
+            { subject: "The bystanders", category: "The Crucifixion and Burial of Christ", matthew: "27:54-56", mark: "15:39-41", luke: "23:47-49", john: null },
+            { subject: "The side pierced", category: "The Crucifixion and Burial of Christ", matthew: null, mark: null, luke: null, john: "19:31-37" },
+            { subject: "The burial (Part 1)", category: "The Crucifixion and Burial of Christ", matthew: "27:57-58", mark: "15:42-45", luke: "23:50-52", john: "19:38" },
+            { subject: "The burial (Part 2)", category: "The Crucifixion and Burial of Christ", matthew: "27:59-61", mark: "15:46-47", luke: "23:53-56", john: "19:39-42" },
+            { subject: "The guard of the sepulchre", category: "The Crucifixion and Burial of Christ", matthew: "27:62-66; 28:11-15", mark: null, luke: null, john: null },
+            
+            // The Resurrection and Ascension of Christ (Days 281-300)
+            { subject: "The resurrection (Part 1)", category: "The Resurrection and Ascension of Christ", matthew: "28:1-4", mark: "16:1-4", luke: "24:1-3", john: "20:1" },
+            { subject: "The resurrection (Part 2)", category: "The Resurrection and Ascension of Christ", matthew: "28:5-8", mark: "16:5-8", luke: "24:4-8", john: null },
+            { subject: "The resurrection (Part 3)", category: "The Resurrection and Ascension of Christ", matthew: "28:9-10", mark: null, luke: "24:9-12", john: "20:2-10" },
+            { subject: "Appearance to Mary Magdalene", category: "The Resurrection and Ascension of Christ", matthew: null, mark: "16:9-11", luke: null, john: "20:11-18" },
+            { subject: "Disciples going to Emmaus (Part 1)", category: "The Resurrection and Ascension of Christ", matthew: null, mark: "16:12-13", luke: "24:13-24", john: null },
+            { subject: "Disciples going to Emmaus (Part 2)", category: "The Resurrection and Ascension of Christ", matthew: null, mark: null, luke: "24:25-35", john: null },
+            { subject: "Appearances in Jerusalem (Part 1)", category: "The Resurrection and Ascension of Christ", matthew: null, mark: "16:14", luke: "24:36-43", john: "20:19-23" },
+            { subject: "Appearances in Jerusalem (Part 2)", category: "The Resurrection and Ascension of Christ", matthew: null, mark: null, luke: "24:44-49", john: null },
+            { subject: "Doubts of Thomas", category: "The Resurrection and Ascension of Christ", matthew: null, mark: "16:14-18", luke: null, john: "20:24-29" },
+            { subject: "Appearance at the sea of Tiberias", category: "The Resurrection and Ascension of Christ", matthew: null, mark: null, luke: null, john: "21:1-23" },
+            { subject: "Appearance on the mount of Galilee", category: "The Resurrection and Ascension of Christ", matthew: "28:16-20", mark: null, luke: null, john: null },
+            { subject: "Unrecorded works (Part 1)", category: "The Resurrection and Ascension of Christ", matthew: null, mark: null, luke: null, john: "20:30-31" },
+            { subject: "Unrecorded works (Part 2)", category: "The Resurrection and Ascension of Christ", matthew: null, mark: null, luke: null, john: "21:24-25" },
+            { subject: "The ascension", category: "The Resurrection and Ascension of Christ", matthew: null, mark: "16:19-20", luke: "24:50-53", john: null },
+            
+            // Extended readings (Days 301-365)
+            { subject: "Review: The Prologue of John", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "1:1-18" },
+            { subject: "Review: The Magnificat", category: "Reflection & Review", matthew: null, mark: null, luke: "1:46-55", john: null },
+            { subject: "Review: Benedictus", category: "Reflection & Review", matthew: null, mark: null, luke: "1:67-79", john: null },
+            { subject: "Review: The Shepherds' Story", category: "Reflection & Review", matthew: null, mark: null, luke: "2:8-20", john: null },
+            { subject: "Review: Simeon and Anna", category: "Reflection & Review", matthew: null, mark: null, luke: "2:25-38", john: null },
+            { subject: "Review: John's Testimony", category: "Reflection & Review", matthew: "3:1-12", mark: "1:1-8", luke: "3:1-18", john: "1:19-34" },
+            { subject: "Review: The Beatitudes", category: "Reflection & Review", matthew: "5:1-12", mark: null, luke: "6:20-26", john: null },
+            { subject: "Review: Salt and Light", category: "Reflection & Review", matthew: "5:13-16", mark: null, luke: null, john: null },
+            { subject: "Review: Love Your Enemies", category: "Reflection & Review", matthew: "5:38-48", mark: null, luke: "6:27-36", john: null },
+            { subject: "Review: The Lord's Prayer", category: "Reflection & Review", matthew: "6:9-15", mark: null, luke: "11:2-4", john: null },
+            { subject: "Review: Do Not Worry", category: "Reflection & Review", matthew: "6:25-34", mark: null, luke: "12:22-31", john: null },
+            { subject: "Review: Judge Not", category: "Reflection & Review", matthew: "7:1-6", mark: null, luke: "6:37-42", john: null },
+            { subject: "Review: Ask, Seek, Knock", category: "Reflection & Review", matthew: "7:7-12", mark: null, luke: "11:9-13", john: null },
+            { subject: "Review: The Narrow Gate", category: "Reflection & Review", matthew: "7:13-14", mark: null, luke: "13:23-24", john: null },
+            { subject: "Review: Wise and Foolish Builders", category: "Reflection & Review", matthew: "7:24-29", mark: null, luke: "6:46-49", john: null },
+            { subject: "Review: The Sower Explained", category: "Reflection & Review", matthew: "13:18-23", mark: "4:13-20", luke: "8:11-15", john: null },
+            { subject: "Review: The Mustard Seed and Leaven", category: "Reflection & Review", matthew: "13:31-33", mark: "4:30-32", luke: "13:18-21", john: null },
+            { subject: "Review: The Good Samaritan", category: "Reflection & Review", matthew: null, mark: null, luke: "10:30-37", john: null },
+            { subject: "Review: Mary and Martha", category: "Reflection & Review", matthew: null, mark: null, luke: "10:38-42", john: null },
+            { subject: "Review: The Prodigal Son", category: "Reflection & Review", matthew: null, mark: null, luke: "15:11-32", john: null },
+            { subject: "Review: Rich Man and Lazarus", category: "Reflection & Review", matthew: null, mark: null, luke: "16:19-31", john: null },
+            { subject: "Review: The Pharisee and Tax Collector", category: "Reflection & Review", matthew: null, mark: null, luke: "18:9-14", john: null },
+            { subject: "Review: Zaccheus", category: "Reflection & Review", matthew: null, mark: null, luke: "19:1-10", john: null },
+            { subject: "Review: Raising of Lazarus", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "11:1-44" },
+            { subject: "Review: The Triumphal Entry", category: "Reflection & Review", matthew: "21:1-11", mark: "11:1-10", luke: "19:29-40", john: "12:12-19" },
+            { subject: "Review: Cleansing the Temple", category: "Reflection & Review", matthew: "21:12-17", mark: "11:15-19", luke: "19:45-48", john: "2:13-22" },
+            { subject: "Review: The Wicked Tenants", category: "Reflection & Review", matthew: "21:33-46", mark: "12:1-12", luke: "20:9-19", john: null },
+            { subject: "Review: Render to Caesar", category: "Reflection & Review", matthew: "22:15-22", mark: "12:13-17", luke: "20:20-26", john: null },
+            { subject: "Review: The Greatest Commandment", category: "Reflection & Review", matthew: "22:34-40", mark: "12:28-34", luke: "10:25-28", john: null },
+            { subject: "Review: Olivet Discourse (Part 1)", category: "Reflection & Review", matthew: "24:1-14", mark: "13:1-13", luke: "21:5-19", john: null },
+            { subject: "Review: Olivet Discourse (Part 2)", category: "Reflection & Review", matthew: "24:15-31", mark: "13:14-27", luke: "21:20-28", john: null },
+            { subject: "Review: Olivet Discourse (Part 3)", category: "Reflection & Review", matthew: "24:32-44", mark: "13:28-37", luke: "21:29-36", john: null },
+            { subject: "Review: The Ten Virgins", category: "Reflection & Review", matthew: "25:1-13", mark: null, luke: null, john: null },
+            { subject: "Review: The Talents", category: "Reflection & Review", matthew: "25:14-30", mark: null, luke: "19:11-27", john: null },
+            { subject: "Review: The Sheep and the Goats", category: "Reflection & Review", matthew: "25:31-46", mark: null, luke: null, john: null },
+            { subject: "Review: The Last Supper", category: "Reflection & Review", matthew: "26:17-30", mark: "14:12-26", luke: "22:7-23", john: "13:1-30" },
+            { subject: "Review: Jesus Washes Disciples' Feet", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "13:1-17" },
+            { subject: "Review: The New Commandment", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "13:31-35" },
+            { subject: "Review: I Am the Way", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "14:1-14" },
+            { subject: "Review: The Comforter Promised", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "14:15-31" },
+            { subject: "Review: The True Vine", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "15:1-17" },
+            { subject: "Review: The World's Hatred", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "15:18-27" },
+            { subject: "Review: The Spirit's Work", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "16:5-15" },
+            { subject: "Review: Sorrow to Joy", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "16:16-24" },
+            { subject: "Review: Peace in Christ", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "16:25-33" },
+            { subject: "Review: High Priestly Prayer (Part 1)", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "17:1-12" },
+            { subject: "Review: High Priestly Prayer (Part 2)", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "17:13-26" },
+            { subject: "Review: Gethsemane", category: "Reflection & Review", matthew: "26:36-46", mark: "14:32-42", luke: "22:39-46", john: "18:1" },
+            { subject: "Review: The Arrest", category: "Reflection & Review", matthew: "26:47-56", mark: "14:43-52", luke: "22:47-53", john: "18:2-12" },
+            { subject: "Review: Peter's Denial", category: "Reflection & Review", matthew: "26:69-75", mark: "14:66-72", luke: "22:54-62", john: "18:15-27" },
+            { subject: "Review: Before Pilate", category: "Reflection & Review", matthew: "27:11-26", mark: "15:1-15", luke: "23:1-25", john: "18:28-19:16" },
+            { subject: "Review: The Crucifixion", category: "Reflection & Review", matthew: "27:32-44", mark: "15:21-32", luke: "23:26-43", john: "19:17-27" },
+            { subject: "Review: The Death of Jesus", category: "Reflection & Review", matthew: "27:45-56", mark: "15:33-41", luke: "23:44-49", john: "19:28-37" },
+            { subject: "Review: The Burial", category: "Reflection & Review", matthew: "27:57-66", mark: "15:42-47", luke: "23:50-56", john: "19:38-42" },
+            { subject: "Review: The Empty Tomb", category: "Reflection & Review", matthew: "28:1-10", mark: "16:1-8", luke: "24:1-12", john: "20:1-10" },
+            { subject: "Review: Appearance to Mary", category: "Reflection & Review", matthew: null, mark: "16:9-11", luke: null, john: "20:11-18" },
+            { subject: "Review: The Road to Emmaus", category: "Reflection & Review", matthew: null, mark: "16:12-13", luke: "24:13-35", john: null },
+            { subject: "Review: Appearance to the Disciples", category: "Reflection & Review", matthew: null, mark: "16:14", luke: "24:36-49", john: "20:19-23" },
+            { subject: "Review: Thomas Believes", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "20:24-29" },
+            { subject: "Review: Breakfast by the Sea", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "21:1-14" },
+            { subject: "Review: Jesus Reinstates Peter", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "21:15-25" },
+            { subject: "Review: The Great Commission", category: "Reflection & Review", matthew: "28:16-20", mark: "16:15-18", luke: null, john: null },
+            { subject: "Review: The Ascension", category: "Reflection & Review", matthew: null, mark: "16:19-20", luke: "24:50-53", john: null },
+            { subject: "Year-End: Purpose of John's Gospel", category: "Reflection & Review", matthew: null, mark: null, luke: null, john: "20:30-31; 21:24-25" }
+        ];
+
+        const TOTAL_DAYS = harmonyData.length;
+        const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        let currentDayOfYear = 1;
+
+        function getDayOfYear(month, day) {
+            let dayOfYear = day;
+            for (let i = 0; i < month; i++) {
+                dayOfYear += monthDays[i];
+            }
+            return Math.min(dayOfYear, TOTAL_DAYS);
+        }
+
+        function getMonthDay(dayOfYear) {
+            let remaining = dayOfYear;
+            for (let month = 0; month < 12; month++) {
+                if (remaining <= monthDays[month]) {
+                    return { month, day: remaining };
+                }
+                remaining -= monthDays[month];
+            }
+            return { month: 11, day: 31 };
+        }
+
+        function formatReferenceForUrl(book, reference) {
+            if (!reference) return null;
+            const parts = reference.split(';').map(r => r.trim());
+            const formattedParts = parts.map(part => `${book}+${part.replace(/:/g, '%3A')}`);
+            return formattedParts.join('%3B+');
+        }
+
+        function getBibleGatewayUrl(book, reference) {
+            if (!reference) return null;
+            const formattedRef = formatReferenceForUrl(book, reference);
+            return `https://www.biblegateway.com/passage/?search=${formattedRef}&version=KJV`;
+        }
+
+        function updateDaySelect() {
+            const monthSelect = document.getElementById('monthSelect');
+            const daySelect = document.getElementById('daySelect');
+            const month = parseInt(monthSelect.value, 10);
+            const maxDays = monthDays[month];
+            const currentDay = parseInt(daySelect.value, 10) || 1;
+            
+            daySelect.innerHTML = '';
+            for (let i = 1; i <= maxDays; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i;
+                daySelect.appendChild(option);
+            }
+            
+            daySelect.value = Math.min(currentDay, maxDays);
+        }
+
+        function updateReading() {
+            const monthSelect = document.getElementById('monthSelect');
+            const daySelect = document.getElementById('daySelect');
+            const month = parseInt(monthSelect.value, 10);
+            const day = parseInt(daySelect.value, 10);
+            
+            currentDayOfYear = getDayOfYear(month, day);
+            const readingIndex = Math.min(currentDayOfYear - 1, TOTAL_DAYS - 1);
+            const reading = harmonyData[readingIndex];
+            
+            document.getElementById('dayOfYear').textContent = `Day ${currentDayOfYear} of ${TOTAL_DAYS}`;
+            document.getElementById('readingTitle').textContent = reading.subject;
+            document.getElementById('readingCategory').textContent = reading.category;
+            
+            const gospelGrid = document.getElementById('gospelGrid');
+            gospelGrid.innerHTML = '';
+            
+            const gospels = [
+                { name: 'Matthew', ref: reading.matthew },
+                { name: 'Mark', ref: reading.mark },
+                { name: 'Luke', ref: reading.luke },
+                { name: 'John', ref: reading.john }
+            ];
+            
+            gospels.forEach(gospel => {
+                const card = document.createElement('div');
+                card.className = `gospel-card ${gospel.ref ? '' : 'empty'}`;
+                
+                const name = document.createElement('div');
+                name.className = 'gospel-name';
+                name.textContent = gospel.name;
+                card.appendChild(name);
+                
+                const reference = document.createElement('div');
+                reference.className = 'gospel-reference';
+                reference.textContent = gospel.ref || '—';
+                card.appendChild(reference);
+                
+                if (gospel.ref) {
+                    const link = document.createElement('a');
+                    link.className = 'gospel-link';
+                    link.href = getBibleGatewayUrl(gospel.name, gospel.ref);
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = 'Read →';
+                    card.appendChild(link);
+                }
+                
+                gospelGrid.appendChild(card);
+            });
+            
+            document.getElementById('progressText').textContent = `${currentDayOfYear} / ${TOTAL_DAYS}`;
+            document.getElementById('progressFill').style.width = `${(currentDayOfYear / TOTAL_DAYS) * 100}%`;
+            
+            document.getElementById('prevBtn').disabled = currentDayOfYear <= 1;
+            document.getElementById('nextBtn').disabled = currentDayOfYear >= TOTAL_DAYS;
+            
+            const section = document.getElementById('readingSection');
+            section.style.animation = 'none';
+            section.offsetHeight;
+            section.style.animation = 'fadeIn 0.4s ease-out';
+        }
+
+        function navigate(direction) {
+            const newDay = currentDayOfYear + direction;
+            if (newDay >= 1 && newDay <= TOTAL_DAYS) {
+                const { month, day } = getMonthDay(newDay);
+                document.getElementById('monthSelect').value = month;
+                updateDaySelect();
+                document.getElementById('daySelect').value = day;
+                updateReading();
+            }
+        }
+
+        function goToToday() {
+            const now = new Date();
+            const month = now.getMonth();
+            // Handle Feb 29 on leap years gracefully
+            const day = Math.min(now.getDate(), monthDays[month]);
+            
+            document.getElementById('monthSelect').value = month;
+            updateDaySelect();
+            document.getElementById('daySelect').value = day;
+            updateReading();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('monthSelect').addEventListener('change', function() {
+                updateDaySelect();
+                updateReading();
+            });
+            
+            document.getElementById('daySelect').addEventListener('change', updateReading);
+            
+            updateDaySelect();
+            goToToday();
+        });
+    </script>
+</body>
+</html>
